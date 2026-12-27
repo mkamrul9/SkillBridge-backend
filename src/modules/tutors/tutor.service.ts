@@ -33,6 +33,9 @@ const getTutorByUserId = async (userId: string) => {
 };
 import { prisma } from "../../lib/prisma";
 
+// Banned tutors keep their data but never show up in a public list
+const notBanned = { user: { status: { not: "BANNED" } } };
+
 // Get all tutors with optional filters
 const getAllTutors = async (filters: {
   subjects?: string[];
@@ -49,6 +52,7 @@ const getAllTutors = async (filters: {
 }) => {
   const tutors = await prisma.tutorProfile.findMany({
     where: {
+      ...notBanned,
       ...(filters.subjects?.length && {
         subjects: { hasSome: filters.subjects },
       }),
@@ -232,6 +236,7 @@ const getFeaturedTutors = async (limit: number = 6) => {
 // Get all tutors who have availability
 const getAvailableTutors = async () => {
   const allTutors = await prisma.tutorProfile.findMany({
+    where: notBanned,
     include: {
       user: {
         select: {

@@ -8,6 +8,7 @@ const getAllCategories = async () => {
       name: true,
       description: true,
       tutors: {
+        where: { user: { status: { not: "BANNED" } } },
         select: {
           id: true,
           bio: true,
